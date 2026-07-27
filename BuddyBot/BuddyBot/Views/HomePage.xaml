@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:BuddyBot.ViewModels"
+             xmlns:models="clr-namespace:BuddyBot.Models"
+             x:Class="BuddyBot.Views.HomePage"
+             x:DataType="vm:HomeViewModel"
+             BackgroundColor="#081424"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="20,16,20,16" RowSpacing="16">
+        
+        <!-- Top Bar Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" VerticalOptions="Center">
+            <!-- Hamburger Menu Button -->
+            <Button Grid.Column="0" 
+                    Text="☰" 
+                    Command="{Binding OpenFlyoutCommand}" 
+                    BackgroundColor="Transparent" 
+                    TextColor="#FFFFFF" 
+                    FontSize="22" 
+                    WidthRequest="44" 
+                    HeightRequest="44" 
+                    Padding="0" />
+
+            <!-- App Title with Robot Icon (Center) -->
+            <StackLayout Grid.Column="1" Orientation="Horizontal" HorizontalOptions="Center" Spacing="8" VerticalOptions="Center">
+                <Label Text="🤖" FontSize="24" VerticalOptions="Center" />
+                <Label Text="BuddyBot" FontSize="22" FontAttributes="Bold" TextColor="#FFFFFF" VerticalOptions="Center" />
+            </StackLayout>
+
+            <!-- User Profile Avatar (Right) -->
+            <Border Grid.Column="2" 
+                    StrokeShape="RoundRectangle 20" 
+                    Stroke="#00E5FF" 
+                    StrokeThickness="1.5" 
+                    BackgroundColor="#152A42" 
+                    WidthRequest="40" 
+                    HeightRequest="40" 
+                    HorizontalOptions="End">
+                <Grid>
+                    <Label Text="{Binding User.Initials}" 
+                           TextColor="#00E5FF" 
+                           FontAttributes="Bold" 
+                           FontSize="14" 
+                           HorizontalOptions="Center" 
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Floating Search Bar -->
+        <Border Grid.Row="1" 
+                StrokeShape="RoundRectangle 16" 
+                Stroke="#203D60" 
+                BackgroundColor="#152A42" 
+                Padding="12,2">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Label Grid.Column="0" Text="🔍" FontSize="16" VerticalOptions="Center" Margin="4,0,8,0" />
+                <Entry Grid.Column="1" 
+                       Text="{Binding SearchQuery}" 
+                       Placeholder="Search conversation..." 
+                       PlaceholderColor="#64748B" 
+                       TextColor="#FFFFFF" 
+                       FontSize="15" />
+                <Button Grid.Column="2" 
+                        Text="✕" 
+                        IsVisible="{Binding SearchQuery.Length}" 
+                        Clicked="OnClearSearchClicked" 
+                        BackgroundColor="Transparent" 
+                        TextColor="#64748B" 
+                        FontSize="14" 
+                        WidthRequest="32" 
+                        Padding="0" />
+            </Grid>
+        </Border>
+
+        <!-- Recent Conversations List -->
+        <Grid Grid.Row="2" RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,4,0,10">
+                <Label Grid.Column="0" Text="Recent Items" TextColor="#FFFFFF" FontSize="18" FontAttributes="Bold" />
+                <Label Grid.Column="1" Text="View All" TextColor="#00E5FF" FontSize="14" FontAttributes="Bold" VerticalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnViewAllClicked" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </Grid>
+
+            <CollectionView Grid.Row="1" 
+                            ItemsSource="{Binding FilteredRecentConversations}" 
+                            SelectionMode="None"
+                            EmptyView="No recent conversations found.">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Conversation">
+                        <Border StrokeShape="RoundRectangle 16" 
+                                Stroke="#203D60" 
+                                BackgroundColor="#152A42" 
+                                Margin="0,0,0,12" 
+                                Padding="16">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=SelectConversationCommand}" 
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <!-- Conversation Icon -->
+                                <Border Grid.Column="0" 
+                                        StrokeShape="RoundRectangle 14" 
+                                        BackgroundColor="#0D223A" 
+                                        WidthRequest="44" 
+                                        HeightRequest="44">
+                                    <Label Text="💬" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+
+                                <!-- Title and Preview -->
+                                <StackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                    <Label Text="{Binding Title}" 
+                                           TextColor="#FFFFFF" 
+                                           FontAttributes="Bold" 
+                                           FontSize="16" 
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding PreviewSnippet}" 
+                                           TextColor="#94A3B8" 
+                                           FontSize="13" 
+                                           MaxLines="2" 
+                                           LineBreakMode="TailTruncation" />
+                                </StackLayout>
+
+                                <!-- Timestamp Badge -->
+                                <Label Grid.Column="2" 
+                                       Text="{Binding FormattedTimestamp}" 
+                                       TextColor="#00E5FF" 
+                                       FontSize="12" 
+                                       VerticalOptions="Start" 
+                                       Margin="0,2,0,0" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- Start New Chat Callout Card (Bottom Prominent Card) -->
+        <Border Grid.Row="3" 
+                StrokeShape="RoundRectangle 24" 
+                Stroke="#00E5FF" 
+                StrokeThickness="1" 
+                BackgroundColor="#0D223A" 
+                Padding="20" 
+                Margin="0,4,0,0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" VerticalOptions="Center">
+                <StackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
+                    <StackLayout Orientation="Horizontal" Spacing="8">
+                        <Label Text="🤖" FontSize="22" VerticalOptions="Center" />
+                        <Label Text="Start New Chat" 
+                               TextColor="#FFFFFF" 
+                               FontSize="20" 
+                               FontAttributes="Bold" 
+                               VerticalOptions="Center" />
+                    </StackLayout>
+
+                    <Label Text="Ask me anything! Research, summarize, generate ideas..." 
+                           TextColor="#94A3B8" 
+                           FontSize="13" 
+                           LineBreakMode="WordWrap" />
+                </StackLayout>
+
+                <!-- Floating Cyan '+' Button -->
+                <Button Grid.Column="1" 
+                        Text="＋" 
+                        Command="{Binding StartNewChatCommand}" 
+                        BackgroundColor="#00E5FF" 
+                        TextColor="#081424" 
+                        FontSize="26" 
+                        FontAttributes="Bold" 
+                        CornerRadius="26" 
+                        WidthRequest="52" 
+                        HeightRequest="52" 
+                        Padding="0" 
+                        VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+    </Grid>
+</ContentPage>

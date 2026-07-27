@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:BuddyBot.ViewModels"
+             x:Class="BuddyBot.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             BackgroundColor="#081424"
+             Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <StackLayout Spacing="18" Padding="20,16,20,24">
+            
+            <!-- Page Header Title -->
+            <Label Text="Account &amp; App Settings" 
+                   TextColor="#FFFFFF" 
+                   FontSize="22" 
+                   FontAttributes="Bold" 
+                   Margin="0,0,0,4" />
+
+            <!-- User Profile Card -->
+            <Border StrokeShape="RoundRectangle 20" 
+                    Stroke="#00E5FF" 
+                    StrokeThickness="1" 
+                    BackgroundColor="#0D223A" 
+                    Padding="16">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" VerticalOptions="Center">
+                    <!-- Avatar -->
+                    <Border Grid.Column="0" 
+                            StrokeShape="RoundRectangle 26" 
+                            BackgroundColor="#152A42" 
+                            Stroke="#00E5FF" 
+                            WidthRequest="52" 
+                            HeightRequest="52">
+                        <Label Text="{Binding User.Initials}" 
+                               TextColor="#00E5FF" 
+                               FontAttributes="Bold" 
+                               FontSize="18" 
+                               HorizontalOptions="Center" 
+                               VerticalOptions="Center" />
+                    </Border>
+
+                    <!-- User Name & Dynamic Email -->
+                    <StackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                        <Label Text="{Binding User.Name}" 
+                               TextColor="#FFFFFF" 
+                               FontAttributes="Bold" 
+                               FontSize="17" />
+                        <Label Text="{Binding User.Email}" 
+                               TextColor="#94A3B8" 
+                               FontSize="13" />
+                    </StackLayout>
+
+                    <!-- Edit Profile Action Link -->
+                    <Button Grid.Column="2" 
+                            Text="Edit Profile" 
+                            Command="{Binding EditProfileCommand}" 
+                            BackgroundColor="Transparent" 
+                            TextColor="#00E5FF" 
+                            FontAttributes="Bold" 
+                            FontSize="13" 
+                            Padding="0" 
+                            VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- AI Engine & Model Settings -->
+            <Border StrokeShape="RoundRectangle 18" Stroke="#203D60" BackgroundColor="#152A42" Padding="16">
+                <StackLayout Spacing="14">
+                    <Label Text="AI Preferences" TextColor="#00E5FF" FontSize="14" FontAttributes="Bold" />
+                    
+                    <!-- 1. AI Model Picker -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Text="AI Engine Model" TextColor="#FFFFFF" FontSize="15" FontAttributes="Bold" />
+                            <Label Text="Select base intelligence core" TextColor="#94A3B8" FontSize="12" />
+                        </StackLayout>
+                        
+                        <Picker Grid.Column="1" 
+                                ItemsSource="{Binding AiModels}" 
+                                SelectedItem="{Binding SelectedAiModel}" 
+                                TextColor="#00E5FF" 
+                                TitleColor="#94A3B8" 
+                                FontSize="14" 
+                                WidthRequest="150" />
+                    </Grid>
+
+                    <BoxView Color="#203D60" HeightRequest="1" />
+
+                    <!-- 2. Response Style Picker -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Response Style" TextColor="#FFFFFF" FontSize="15" FontAttributes="Bold" />
+                            <Label Text="{Binding SelectedResponseStyle, StringFormat='Active: {0}'}" TextColor="#94A3B8" FontSize="12" />
+                        </StackLayout>
+                        
+                        <Picker Grid.Column="1" 
+                                ItemsSource="{Binding ResponseStyles}" 
+                                SelectedItem="{Binding SelectedResponseStyle}" 
+                                TextColor="#00E5FF" 
+                                FontSize="14" 
+                                WidthRequest="150" />
+                    </Grid>
+                </StackLayout>
+            </Border>
+
+            <!-- App Appearance & Behavior -->
+            <Border StrokeShape="RoundRectangle 18" Stroke="#203D60" BackgroundColor="#152A42" Padding="16">
+                <StackLayout Spacing="14">
+                    <Label Text="App Customization" TextColor="#00E5FF" FontSize="14" FontAttributes="Bold" />
+
+                    <!-- 3. Theme Setting -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Theme Mode" TextColor="#FFFFFF" FontSize="15" FontAttributes="Bold" />
+                            <Label Text="System Default, Dark or Light" TextColor="#94A3B8" FontSize="12" />
+                        </StackLayout>
+
+                        <Picker Grid.Column="1" 
+                                ItemsSource="{Binding Themes}" 
+                                SelectedItem="{Binding SelectedTheme}" 
+                                TextColor="#00E5FF" 
+                                FontSize="14" 
+                                WidthRequest="130" />
+                    </Grid>
+
+                    <BoxView Color="#203D60" HeightRequest="1" />
+
+                    <!-- 4. Notifications Toggle -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Push Notifications" TextColor="#FFFFFF" FontSize="15" FontAttributes="Bold" />
+                            <Label Text="Receive smart prompt reminders" TextColor="#94A3B8" FontSize="12" />
+                        </StackLayout>
+
+                        <Switch Grid.Column="1" 
+                                IsToggled="{Binding NotificationsEnabled}" 
+                                OnColor="#00E5FF" 
+                                ThumbColor="#FFFFFF" 
+                                VerticalOptions="Center" />
+                    </Grid>
+                </StackLayout>
+            </Border>
+
+            <!-- API Keys & Data Storage -->
+            <Border StrokeShape="RoundRectangle 18" Stroke="#203D60" BackgroundColor="#152A42" Padding="16">
+                <StackLayout Spacing="14">
+                    <Label Text="Security &amp; Data" TextColor="#00E5FF" FontSize="14" FontAttributes="Bold" />
+
+                    <!-- 5. API Key Management -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Text="API Key Credentials" TextColor="#FFFFFF" FontSize="15" FontAttributes="Bold" />
+                            <Label Text="{Binding ApiKey}" TextColor="#64748B" FontSize="12" LineBreakMode="MiddleTruncation" />
+                        </StackLayout>
+
+                        <Button Grid.Column="1" 
+                                Text="Update..." 
+                                Command="{Binding UpdateApiKeyCommand}" 
+                                BackgroundColor="#0D223A" 
+                                TextColor="#00E5FF" 
+                                FontSize="13" 
+                                CornerRadius="10" 
+                                HeightRequest="36" />
+                    </Grid>
+
+                    <BoxView Color="#203D60" HeightRequest="1" />
+
+                    <!-- 6. Clear History -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Clear Conversation History" TextColor="#FF4D4D" FontSize="15" FontAttributes="Bold" />
+                            <Label Text="Permanently delete all stored chats" TextColor="#94A3B8" FontSize="12" />
+                        </StackLayout>
+
+                        <Button Grid.Column="1" 
+                                Text="Clear History" 
+                                Command="{Binding ClearHistoryCommand}" 
+                                BackgroundColor="#FF4D4D" 
+                                TextColor="#FFFFFF" 
+                                FontAttributes="Bold" 
+                                FontSize="12" 
+                                CornerRadius="10" 
+                                HeightRequest="36" />
+                    </Grid>
+                </StackLayout>
+            </Border>
+
+            <!-- Support & About Footer -->
+            <Border StrokeShape="RoundRectangle 18" Stroke="#203D60" BackgroundColor="#152A42" Padding="16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                        <Label Text="Help &amp; Support" TextColor="#FFFFFF" FontSize="15" FontAttributes="Bold" />
+                        <Label Text="{Binding AppVersion}" TextColor="#64748B" FontSize="12" />
+                    </StackLayout>
+
+                    <Button Grid.Column="1" 
+                            Text="About ➔" 
+                            Command="{Binding OpenHelpSupportCommand}" 
+                            BackgroundColor="Transparent" 
+                            TextColor="#00E5FF" 
+                            FontSize="13" 
+                            Padding="0" />
+                </Grid>
+            </Border>
+
+            <!-- Sign Out Button -->
+            <Button Text="Sign Out" 
+                    Command="{Binding LogoutCommand}" 
+                    BackgroundColor="#0D223A" 
+                    TextColor="#FF4D4D" 
+                    BorderColor="#FF4D4D" 
+                    BorderWidth="1" 
+                    FontAttributes="Bold" 
+                    FontSize="16" 
+                    CornerRadius="14" 
+                    HeightRequest="50" 
+                    Margin="0,10,0,0" />
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

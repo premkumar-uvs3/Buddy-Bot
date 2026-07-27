@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:BuddyBot.ViewModels"
+             xmlns:models="clr-namespace:BuddyBot.Models"
+             x:Class="BuddyBot.Views.ChatPage"
+             x:DataType="vm:ChatViewModel"
+             BackgroundColor="#081424"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,12,16,12" RowSpacing="12">
+        
+        <!-- Header -->
+        <Border Grid.Row="0" 
+                StrokeShape="RoundRectangle 16" 
+                Stroke="#203D60" 
+                BackgroundColor="#0D223A" 
+                Padding="12,10">
+            <Grid ColumnDefinitions="Auto,*,Auto" VerticalOptions="Center">
+                <!-- Back Arrow Button -->
+                <Button Grid.Column="0" 
+                        Text="◀" 
+                        Command="{Binding GoBackCommand}" 
+                        BackgroundColor="Transparent" 
+                        TextColor="#00E5FF" 
+                        FontSize="18" 
+                        WidthRequest="40" 
+                        HeightRequest="40" 
+                        Padding="0" />
+
+                <!-- Title & Subtitle Section -->
+                <StackLayout Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalOptions="Center" Margin="8,0">
+                    <Border StrokeShape="RoundRectangle 16" 
+                            BackgroundColor="#152A42" 
+                            Stroke="#00E5FF" 
+                            WidthRequest="36" 
+                            HeightRequest="36">
+                        <Label Text="🤖" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    
+                    <StackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding ActiveConversation.Title, FallbackValue='Travel Itinerary'}" 
+                               TextColor="#FFFFFF" 
+                               FontAttributes="Bold" 
+                               FontSize="16" 
+                               LineBreakMode="TailTruncation" />
+                        <Label Text="Active Conversation" 
+                               TextColor="#94A3B8" 
+                               FontSize="11" />
+                    </StackLayout>
+                </StackLayout>
+
+                <!-- Settings Gear Icon -->
+                <Button Grid.Column="2" 
+                        Text="⚙️" 
+                        Command="{Binding OpenSettingsCommand}" 
+                        BackgroundColor="Transparent" 
+                        FontSize="20" 
+                        WidthRequest="40" 
+                        HeightRequest="40" 
+                        Padding="0" />
+            </Grid>
+        </Border>
+
+        <!-- Message List Area -->
+        <Grid Grid.Row="1">
+            <CollectionView x:Name="MessagesCollectionView"
+                            ItemsSource="{Binding Messages}" 
+                            SelectionMode="None"
+                            EmptyView="Start your conversation with BuddyBot!">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ChatMessage">
+                        <Grid Padding="0,6" Margin="0,2">
+                            
+                            <!-- Assistant Bubble Layout (Left Aligned) -->
+                            <StackLayout IsVisible="{Binding IsAssistant}" HorizontalOptions="Start" MaximumWidthRequest="310" Spacing="6">
+                                <StackLayout Orientation="Horizontal" Spacing="6">
+                                    <Label Text="🤖 BuddyBot" TextColor="#94A3B8" FontSize="11" FontAttributes="Bold" />
+                                    <Label Text="{Binding FormattedTimestamp}" TextColor="#64748B" FontSize="11" />
+                                </StackLayout>
+                                
+                                <Border StrokeShape="RoundRectangle 18" 
+                                        Stroke="#203D60" 
+                                        BackgroundColor="#152A42" 
+                                        Padding="14,12">
+                                    <StackLayout Spacing="8">
+                                        <Label Text="{Binding Content}" 
+                                               TextColor="#F1F5F9" 
+                                               FontSize="14" 
+                                               LineBreakMode="WordWrap" />
+                                        <Image Source="{Binding ImageUrl}" 
+                                               IsVisible="{Binding HasImage}" 
+                                               HeightRequest="140" 
+                                               Aspect="AspectFit" />
+                                    </StackLayout>
+                                </Border>
+                            </StackLayout>
+
+                            <!-- User Bubble Layout (Right Aligned) -->
+                            <StackLayout IsVisible="{Binding IsUser}" HorizontalOptions="End" MaximumWidthRequest="300" Spacing="6">
+                                <StackLayout Orientation="Horizontal" HorizontalOptions="End" Spacing="6">
+                                    <Label Text="{Binding FormattedTimestamp}" TextColor="#64748B" FontSize="11" />
+                                    <Label Text="You" TextColor="#00E5FF" FontSize="11" FontAttributes="Bold" />
+                                </StackLayout>
+                                
+                                <Border StrokeShape="RoundRectangle 18" 
+                                        BackgroundColor="#00E5FF" 
+                                        Padding="14,12">
+                                    <StackLayout Spacing="8">
+                                        <Label Text="{Binding Content}" 
+                                               TextColor="#081424" 
+                                               FontAttributes="Bold" 
+                                               FontSize="14" 
+                                               LineBreakMode="WordWrap" />
+                                        <Image Source="{Binding ImageUrl}" 
+                                               IsVisible="{Binding HasImage}" 
+                                               HeightRequest="140" 
+                                               Aspect="AspectFit" />
+                                    </StackLayout>
+                                </Border>
+                            </StackLayout>
+
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Thinking Indicator Overlay -->
+            <Border IsVisible="{Binding IsBotThinking}" 
+                    HorizontalOptions="Start" 
+                    VerticalOptions="End" 
+                    Margin="12,0,0,12" 
+                    StrokeShape="RoundRectangle 14" 
+                    BackgroundColor="#152A42" 
+                    Padding="12,6">
+                <StackLayout Orientation="Horizontal" Spacing="8">
+                    <ActivityIndicator IsRunning="True" Color="#00E5FF" WidthRequest="18" HeightRequest="18" />
+                    <Label Text="BuddyBot is thinking..." TextColor="#94A3B8" FontSize="12" VerticalOptions="Center" />
+                </StackLayout>
+            </Border>
+        </Grid>
+
+        <!-- Input Bar (Bottom Fixed) -->
+        <Border Grid.Row="2" 
+                StrokeShape="RoundRectangle 24" 
+                Stroke="#203D60" 
+                BackgroundColor="#0D223A" 
+                Padding="8,6">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <!-- Media Attachment Button -->
+                <Button Grid.Column="0" 
+                        Text="📷" 
+                        Command="{Binding AttachImageCommand}" 
+                        BackgroundColor="Transparent" 
+                        FontSize="20" 
+                        WidthRequest="40" 
+                        HeightRequest="40" 
+                        Padding="0" />
+
+                <!-- Text Entry -->
+                <Entry Grid.Column="1" 
+                       Text="{Binding CurrentMessageText}" 
+                       Placeholder="Message BuddyBot..." 
+                       PlaceholderColor="#64748B" 
+                       TextColor="#FFFFFF" 
+                       FontSize="15" 
+                       Margin="4,0" 
+                       ReturnType="Send"
+                       ReturnCommand="{Binding SendMessageCommand}" />
+
+                <!-- Voice Mic Button -->
+                <Button Grid.Column="2" 
+                        Text="🎙️" 
+                        Command="{Binding VoiceInputCommand}" 
+                        BackgroundColor="Transparent" 
+                        FontSize="18" 
+                        WidthRequest="40" 
+                        HeightRequest="40" 
+                        Padding="0" />
+
+                <!-- Prominent Round Cyan Send Button -->
+                <Button Grid.Column="3" 
+                        Text="➔" 
+                        Command="{Binding SendMessageCommand}" 
+                        BackgroundColor="#00E5FF" 
+                        TextColor="#081424" 
+                        FontSize="18" 
+                        FontAttributes="Bold" 
+                        CornerRadius="20" 
+                        WidthRequest="40" 
+                        HeightRequest="40" 
+                        Padding="0" />
+            </Grid>
+        </Border>
+
+    </Grid>
+</ContentPage>

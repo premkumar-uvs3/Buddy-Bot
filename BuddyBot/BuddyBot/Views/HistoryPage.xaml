@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:BuddyBot.ViewModels"
+             xmlns:models="clr-namespace:BuddyBot.Models"
+             x:Class="BuddyBot.Views.HistoryPage"
+             x:DataType="vm:HistoryViewModel"
+             BackgroundColor="#081424"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="20,16,20,16" RowSpacing="14">
+        
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" VerticalOptions="Center">
+            <Label Grid.Column="0" Text="Conversation History" TextColor="#FFFFFF" FontSize="22" FontAttributes="Bold" />
+            <Button Grid.Column="1" 
+                    Text="Clear All" 
+                    Command="{Binding ClearAllCommand}" 
+                    BackgroundColor="Transparent" 
+                    TextColor="#FF4D4D" 
+                    FontSize="13" 
+                    Padding="0" />
+        </Grid>
+
+        <!-- Search Bar -->
+        <Border Grid.Row="1" 
+                StrokeShape="RoundRectangle 14" 
+                Stroke="#203D60" 
+                BackgroundColor="#152A42" 
+                Padding="12,2">
+            <Grid ColumnDefinitions="Auto,*">
+                <Label Grid.Column="0" Text="🔍" FontSize="16" VerticalOptions="Center" Margin="4,0,8,0" />
+                <Entry Grid.Column="1" 
+                       Text="{Binding SearchQuery}" 
+                       Placeholder="Search history..." 
+                       PlaceholderColor="#64748B" 
+                       TextColor="#FFFFFF" 
+                       FontSize="15" />
+            </Grid>
+        </Border>
+
+        <!-- Category Filter Segment Control Pills -->
+        <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="10">
+                <!-- Tab 'All' -->
+                <Border StrokeShape="RoundRectangle 16" 
+                        Padding="18,8"
+                        Stroke="#00E5FF"
+                        BackgroundColor="{Binding SelectedCategory, Converter={StaticResource CategoryToBgConverter}, ConverterParameter='All', FallbackValue='#00E5FF'}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectCategoryCommand}" CommandParameter="All" />
+                    </Border.GestureRecognizers>
+                    <Label Text="All" 
+                           TextColor="{Binding SelectedCategory, Converter={StaticResource CategoryToFgConverter}, ConverterParameter='All', FallbackValue='#081424'}" 
+                           FontAttributes="Bold" 
+                           FontSize="14" />
+                </Border>
+
+                <!-- Tab 'Pinned' -->
+                <Border StrokeShape="RoundRectangle 16" 
+                        Padding="18,8"
+                        Stroke="#203D60"
+                        BackgroundColor="{Binding SelectedCategory, Converter={StaticResource CategoryToBgConverter}, ConverterParameter='Pinned', FallbackValue='#152A42'}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectCategoryCommand}" CommandParameter="Pinned" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Pinned" 
+                           TextColor="{Binding SelectedCategory, Converter={StaticResource CategoryToFgConverter}, ConverterParameter='Pinned', FallbackValue='#94A3B8'}" 
+                           FontAttributes="Bold" 
+                           FontSize="14" />
+                </Border>
+
+                <!-- Tab 'Recent' -->
+                <Border StrokeShape="RoundRectangle 16" 
+                        Padding="18,8"
+                        Stroke="#203D60"
+                        BackgroundColor="{Binding SelectedCategory, Converter={StaticResource CategoryToBgConverter}, ConverterParameter='Recent', FallbackValue='#152A42'}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectCategoryCommand}" CommandParameter="Recent" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Recent" 
+                           TextColor="{Binding SelectedCategory, Converter={StaticResource CategoryToFgConverter}, ConverterParameter='Recent', FallbackValue='#94A3B8'}" 
+                           FontAttributes="Bold" 
+                           FontSize="14" />
+                </Border>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- History CollectionView -->
+        <CollectionView Grid.Row="3" 
+                        ItemsSource="{Binding FilteredConversations}" 
+                        SelectionMode="None"
+                        EmptyView="No conversation history matches your filter.">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Conversation">
+                    <Border StrokeShape="RoundRectangle 16" 
+                            Stroke="#203D60" 
+                            BackgroundColor="#152A42" 
+                            Margin="0,0,0,12" 
+                            Padding="16">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=OpenConversationCommand}" 
+                                                  CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        
+                        <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                            <!-- Top Info: Title, Date Badge -->
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" 
+                                       Text="{Binding Title}" 
+                                       TextColor="#FFFFFF" 
+                                       FontAttributes="Bold" 
+                                       FontSize="16" 
+                                       LineBreakMode="TailTruncation" />
+                                
+                                <Border Grid.Column="1" 
+                                        StrokeShape="RoundRectangle 10" 
+                                        BackgroundColor="#0D223A" 
+                                        Padding="8,3">
+                                    <Label Text="{Binding FormattedTimestamp}" 
+                                           TextColor="#00E5FF" 
+                                           FontSize="11" />
+                                </Border>
+                            </Grid>
+
+                            <!-- Preview Text Snippet -->
+                            <Label Grid.Row="1" 
+                                   Text="{Binding PreviewSnippet}" 
+                                   TextColor="#94A3B8" 
+                                   FontSize="13" 
+                                   MaxLines="2" 
+                                   LineBreakMode="TailTruncation" />
+
+                            <!-- Quick Action Buttons: Pin, Edit, Delete -->
+                            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
+                                <Label Grid.Column="0" 
+                                       Text="{Binding CategoryDisplay}" 
+                                       TextColor="#64748B" 
+                                       FontSize="11" 
+                                       VerticalOptions="Center" />
+
+                                <HorizontalStackLayout Grid.Column="2" Spacing="12" HorizontalOptions="End">
+                                    <!-- Pin Quick Action -->
+                                    <Button Text="📌" 
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=TogglePinCommand}" 
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="Transparent" 
+                                            FontSize="14" 
+                                            WidthRequest="32" 
+                                            HeightRequest="32" 
+                                            Padding="0" />
+
+                                    <!-- Edit Title Quick Action -->
+                                    <Button Text="✏️" 
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=EditTitleCommand}" 
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="Transparent" 
+                                            FontSize="14" 
+                                            WidthRequest="32" 
+                                            HeightRequest="32" 
+                                            Padding="0" />
+
+                                    <!-- Delete Quick Action -->
+                                    <Button Text="🗑️" 
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=DeleteConversationCommand}" 
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="Transparent" 
+                                            FontSize="14" 
+                                            WidthRequest="32" 
+                                            HeightRequest="32" 
+                                            Padding="0" />
+                                </HorizontalStackLayout>
+                            </Grid>
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

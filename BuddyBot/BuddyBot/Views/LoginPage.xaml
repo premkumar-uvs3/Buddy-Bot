@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:BuddyBot.ViewModels"
+             x:Class="BuddyBot.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             BackgroundColor="#0D223A"
+             Shell.NavBarIsVisible="False">
+
+    <ScrollView VerticalOptions="Fill">
+        <Grid RowDefinitions="Auto,*,Auto" Padding="24,40,24,24" MinimumHeightRequest="700">
+            
+            <!-- Top Branding / Logo Header -->
+            <StackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="12" Margin="0,20,0,30">
+                <Border StrokeShape="RoundRectangle 36" 
+                        Stroke="#00E5FF" 
+                        StrokeThickness="2"
+                        BackgroundColor="#152A42" 
+                        WidthRequest="88" 
+                        HeightRequest="88" 
+                        HorizontalOptions="Center">
+                    <Grid VerticalOptions="Center" HorizontalOptions="Center">
+                        <!-- Friendly Robot Head Graphic -->
+                        <Label Text="🤖" FontSize="44" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <Label Text="BuddyBot" 
+                       FontSize="32" 
+                       FontAttributes="Bold" 
+                       TextColor="#FFFFFF" 
+                       HorizontalOptions="Center" />
+
+                <Label Text="Your Personal AI Assistant" 
+                       FontSize="15" 
+                       TextColor="#94A3B8" 
+                       HorizontalOptions="Center" />
+            </StackLayout>
+
+            <!-- Login Form Card -->
+            <StackLayout Grid.Row="1" Spacing="18" VerticalOptions="Center">
+                <!-- Email Field -->
+                <StackLayout Spacing="6">
+                    <Label Text="Email Address" TextColor="#CBD5E1" FontSize="14" FontAttributes="Bold" />
+                    <Border StrokeShape="RoundRectangle 12" 
+                            Stroke="{Binding HasEmailError, Converter={StaticResource BoolToColorConverter}, FallbackValue='#203D60'}" 
+                            BackgroundColor="#152A42" 
+                            Padding="12,4">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Label Grid.Column="0" Text="✉️" FontSize="18" VerticalOptions="Center" Margin="0,0,8,0" />
+                            <Entry Grid.Column="1" 
+                                   Text="{Binding Email}" 
+                                   Placeholder="name@example.com" 
+                                   PlaceholderColor="#64748B" 
+                                   TextColor="#FFFFFF" 
+                                   Keyboard="Email" 
+                                   ReturnType="Next" />
+                        </Grid>
+                    </Border>
+                    <Label Text="{Binding EmailErrorMessage}" 
+                           TextColor="#FF4D4D" 
+                           FontSize="12" 
+                           IsVisible="{Binding HasEmailError}" />
+                </StackLayout>
+
+                <!-- Password Field -->
+                <StackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="Password" TextColor="#CBD5E1" FontSize="14" FontAttributes="Bold" />
+                        <Button Grid.Column="1" 
+                                Text="Forgot Password?" 
+                                Command="{Binding ForgotPasswordCommand}" 
+                                TextColor="#00E5FF" 
+                                FontSize="12" 
+                                BackgroundColor="Transparent" 
+                                Padding="0" 
+                                HeightRequest="24" />
+                    </Grid>
+
+                    <Border StrokeShape="RoundRectangle 12" 
+                            Stroke="{Binding HasPasswordError, Converter={StaticResource BoolToColorConverter}, FallbackValue='#203D60'}" 
+                            BackgroundColor="#152A42" 
+                            Padding="12,4">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Label Grid.Column="0" Text="🔒" FontSize="18" VerticalOptions="Center" Margin="0,0,8,0" />
+                            <Entry Grid.Column="1" 
+                                   Text="{Binding Password}" 
+                                   IsPassword="True" 
+                                   Placeholder="••••••••" 
+                                   PlaceholderColor="#64748B" 
+                                   TextColor="#FFFFFF" 
+                                   ReturnType="Done" />
+                        </Grid>
+                    </Border>
+                    <Label Text="{Binding PasswordErrorMessage}" 
+                           TextColor="#FF4D4D" 
+                           FontSize="12" 
+                           IsVisible="{Binding HasPasswordError}" />
+                </StackLayout>
+
+                <!-- Sign In Action Button -->
+                <Button Text="Sign In" 
+                        Command="{Binding LoginCommand}" 
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}, FallbackValue=True}"
+                        BackgroundColor="#00E5FF" 
+                        TextColor="#081424" 
+                        FontAttributes="Bold" 
+                        FontSize="16" 
+                        CornerRadius="14" 
+                        HeightRequest="52" 
+                        Margin="0,10,0,0" />
+
+                <!-- Activity Indicator -->
+                <ActivityIndicator IsRunning="{Binding IsBusy}" 
+                                   IsVisible="{Binding IsBusy}" 
+                                   Color="#00E5FF" 
+                                   HorizontalOptions="Center" />
+
+                <!-- Social Divider -->
+                <Grid ColumnDefinitions="*,Auto,*" Margin="0,16,0,8">
+                    <BoxView Grid.Column="0" Color="#203D60" HeightRequest="1" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="  or sign in with  " TextColor="#64748B" FontSize="13" />
+                    <BoxView Grid.Column="2" Color="#203D60" HeightRequest="1" VerticalOptions="Center" />
+                </Grid>
+
+                <!-- Social Login Buttons -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                    <Button Grid.Column="0" 
+                            Text="Google" 
+                            Command="{Binding SocialLoginCommand}" 
+                            CommandParameter="Google"
+                            BackgroundColor="#152A42" 
+                            TextColor="#FFFFFF" 
+                            CornerRadius="12" 
+                            HeightRequest="48" 
+                            BorderColor="#203D60" 
+                            BorderWidth="1" />
+                    
+                    <Button Grid.Column="1" 
+                            Text="Apple" 
+                            Command="{Binding SocialLoginCommand}" 
+                            CommandParameter="Apple"
+                            BackgroundColor="#152A42" 
+                            TextColor="#FFFFFF" 
+                            CornerRadius="12" 
+                            HeightRequest="48" 
+                            BorderColor="#203D60" 
+                            BorderWidth="1" />
+                </Grid>
+            </StackLayout>
+
+            <!-- Bottom Sign Up Footer -->
+            <StackLayout Grid.Row="2" Orientation="Horizontal" HorizontalOptions="Center" Spacing="6" Margin="0,20,0,10">
+                <Label Text="Don't have an account?" TextColor="#94A3B8" FontSize="14" />
+                <Label Text="Sign Up" TextColor="#00E5FF" FontSize="14" FontAttributes="Bold">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SignUpCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </StackLayout>
+
+        </Grid>
+    </ScrollView>
+</ContentPage>

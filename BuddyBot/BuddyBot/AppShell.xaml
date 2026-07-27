@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="BuddyBot.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:BuddyBot.Views"
+    Title="BuddyBot"
+    Shell.BackgroundColor="#081424"
+    Shell.ForegroundColor="#FFFFFF"
+    Shell.TitleColor="#FFFFFF"
+    Shell.DisabledColor="#64748B"
+    Shell.UnselectedColor="#94A3B8"
+    Shell.TabBarBackgroundColor="#0D223A"
+    Shell.TabBarForegroundColor="#00E5FF"
+    Shell.TabBarTitleColor="#00E5FF"
+    Shell.TabBarUnselectedColor="#94A3B8">
+
+    <!-- Standalone Login Route -->
+    <ShellItem Route="LoginPage" FlyoutItemIsVisible="False">
+        <ShellContent Title="Login" ContentTemplate="{DataTemplate views:LoginPage}" Route="LoginPage" />
+    </ShellItem>
+
+    <!-- Bottom TabBar Navigation -->
+    <TabBar Route="MainTabs">
+        <Tab Title="Home" Icon="home_icon.png" Route="HomePage">
+            <ShellContent Title="Home" ContentTemplate="{DataTemplate views:HomePage}" />
+        </Tab>
+
+        <Tab Title="History" Icon="history_icon.png" Route="HistoryPage">
+            <ShellContent Title="History" ContentTemplate="{DataTemplate views:HistoryPage}" />
+        </Tab>
+
+        <Tab Title="Chat" Icon="chat_icon.png" Route="ChatPage">
+            <ShellContent Title="Chat" ContentTemplate="{DataTemplate views:ChatPage}" />
+        </Tab>
+
+        <Tab Title="Settings" Icon="settings_icon.png" Route="SettingsPage">
+            <ShellContent Title="Settings" ContentTemplate="{DataTemplate views:SettingsPage}" />
+        </Tab>
+    </TabBar>
+
+</Shell>
